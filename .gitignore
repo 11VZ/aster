@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-*/
+*.log
+# Mac signing (scripts/build-mac.js): your provisioning profile and the entitlements made from it
+build/*.provisionprofile
+build/entitlements.mac*.plist

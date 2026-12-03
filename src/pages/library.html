@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Library</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <main class="lib">
+    <header>
+      <h1 id="title">Bookmarks</h1>
+      <div class="tabs"><button data-view="bookmarks">Bookmarks</button><button data-view="history">History</button><button data-view="downloads">Downloads</button></div>
+      <button class="btn" id="import">Import…</button>
+      <button class="btn" id="clear" hidden>Clear history</button>
+    </header>
+    <input class="search" id="search" placeholder="Search" autofocus spellcheck="false">
+    <div id="list"></div>
+  </main>
+  <script src="library.js"></script>
+</body>
+</html>

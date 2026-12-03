@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; connect-src 'self'; frame-src aster:">
+  <title>Aster</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="chrome">
+    <div id="tabstrip">
+      <div id="tabs" role="tablist"></div>
+      <button id="newtab" class="icon-btn" title="New tab">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+      </button>
+      <div class="drag-fill"></div>
+      <div id="toast" hidden></div>
+    </div>
+    <div id="toolbar">
+      <button id="back" class="icon-btn" title="Back"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button id="forward" class="icon-btn" title="Forward"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      <button id="reload" class="icon-btn" title="Reload">
+        <svg class="i-reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5"/></svg>
+        <svg class="i-stop" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+      <button id="home" class="icon-btn" title="New tab page" hidden><svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h3V9.5h2V13h3V6.5"/></svg></button>
+      <div id="omnibox-wrap">
+        <span id="omni-icon"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></span>
+        <input id="omnibox" placeholder="Ask Claude or enter a URL" spellcheck="false" autocomplete="off">
+        <button id="star" class="icon-btn small" title="Bookmark this page"><svg viewBox="0 0 16 16"><path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3 4.3 13.3l.8-4.1L2 6.3l4.2-.5z"/></svg></button>
+      </div>
+      <button id="dl-btn" class="icon-btn" title="Downloads (Ctrl+Shift+Y)" hidden>
+        <svg viewBox="0 0 32 32" class="dl-ring"><circle class="dl-track" cx="16" cy="16" r="13"/><circle class="dl-prog" cx="16" cy="16" r="13"/></svg>
+        <svg viewBox="0 0 16 16" class="dl-ic"><path d="M8 3v7M5.2 7.4 8 10.2l2.8-2.8M4 12.8h8"/></svg>
+      </button>
+      <div id="qa-buttons"></div>
+      <button id="assistant-toggle" class="pill" title="Claude (⌘/Ctrl+J)">
+        <svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg>
+        <span>Claude</span>
+        <span id="task-count" class="pill-badge" hidden title="Claude tasks running"></span>
+      </button>
+      <button id="menu-btn" class="icon-btn" title="Settings"><svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12.5" cy="8" r=".9"/></svg></button>
+    </div>
+    <nav id="bmbar" hidden aria-label="Bookmarks bar">
+      <div id="bm-items"></div>
+      <button id="bm-more" class="bm more" title="More bookmarks" hidden>»</button>
+    </nav>
+  </header>
+
+  <div id="findbar" hidden>
+    <input id="find-input" placeholder="Find in page" spellcheck="false">
+    <span id="find-count"></span>
+    <button id="find-prev" class="icon-btn small" title="Previous"><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4"/></svg></button>
+    <button id="find-next" class="icon-btn small" title="Next"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+    <button id="find-close" class="icon-btn small" title="Close"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  </div>
+
+  <div id="stage"><div id="suggestions" hidden></div></div>
+
+  <div id="dl-panel" hidden>
+    <div class="dlp-head"><b>Downloads</b><button class="link" id="dl-page">Open downloads page</button></div>
+    <div id="dl-list"></div>
+    <div class="dlp-foot"><button class="link" id="dl-folder">Open downloads folder</button><button class="link" id="dl-clear">Clear list</button></div>
+  </div>
+
+  <aside id="sidebar" hidden>
+    <div class="sb-head">
+      <div class="seg" id="panel-seg">
+        <button data-panel="aster" title="Aster's assistant: reads and acts on your tabs (Claude plan through Claude Code, API key, or Claude Platform sign-in)">Assistant</button>
+        <button data-panel="claudeai" title="claude.ai in the sidebar, signed in with your Claude account. Uses your plan's usage.">claude.ai</button>
+      </div>
+      <div class="sb-spacer"><span id="panel-origin" class="claudeai-only"></span></div>
+      <select id="model-select" class="aster-only" title="Model"></select>
+      <button id="sb-copy" class="icon-btn small claudeai-only" title="Copy this page to paste into claude.ai (⌘/Ctrl+Shift+C)"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5H5"/></svg></button>
+      <button id="sb-home" class="icon-btn small claudeai-only" title="New claude.ai chat"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+      <button id="sb-cc" class="icon-btn small" title="Send to Claude Code (uses what you typed as the instruction)"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="m5 7 2 1.5L5 10M8.5 10.5H11"/></svg></button>
+      <button id="sb-chats" class="icon-btn small aster-only" title="Chats and running tasks"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></button>
+      <button id="sb-new" class="icon-btn small aster-only" title="New chat (other chats keep running)"><svg viewBox="0 0 16 16"><path d="M11 2.5 13.5 5 6 12.5H3.5V10zM9.5 4l2.5 2.5"/></svg></button>
+      <button id="sb-close" class="icon-btn small" title="Close"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div id="claudeai-note" class="claudeai-only">Loading claude.ai…</div>
+    <div id="chats-panel" class="aster-only" hidden>
+      <div class="cp-head">
+        <input id="chats-search" placeholder="Search chats" spellcheck="false">
+        <button class="link" id="chats-clear">Clear history</button>
+      </div>
+      <div id="chats-list"></div>
+    </div>
+    <div id="chat-private" class="chat-note aster-only" hidden>Private chat · not saved to history</div>
+    <div id="chat" class="aster-only">
+      <div id="empty">
+        <div class="empty-mark"><svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg></div>
+        <h2>How can I help?</h2>
+        <p>Ask about this page, research anything, or switch to <b>Agent</b> and tell Claude what to do in the browser. Claude can also change Aster's settings and make wallpapers.</p>
+        <div class="quick">
+          <button data-q="Summarize this page.">Summarize this page</button>
+          <button data-q="What are the key takeaways from this page?">Key takeaways</button>
+          <button data-q="Make me a new animated wallpaper for the new tab page.">Make me a wallpaper</button>
+        </div>
+        <div id="auth-cta" hidden>
+          <p>Connect Claude to get started.</p>
+          <button class="btn primary" id="auth-cta-btn">Add API key or sign in</button>
+          <p class="small">Have a Claude Pro or Max plan? <button class="link" id="auth-cta-plan">Use it through Claude Code</button> or <button class="link" id="auth-cta-claudeai">claude.ai in the sidebar</button></p>
+        </div>
+      </div>
+    </div>
+    <div class="composer aster-only">
+      <button id="ctx-chip" class="ctx-chip on" title="Include the current page as context"></button>
+      <div id="attach-tray" hidden></div>
+      <textarea id="prompt" rows="1" placeholder="Ask anything, or paste files and links…"></textarea>
+      <div class="composer-row">
+        <div class="composer-left">
+        <button id="attach-btn" class="icon-btn small" title="Attach files. You can also paste or drop files, images and links here."><svg viewBox="0 0 16 16"><path d="M13 7.5 8 12.5a3.2 3.2 0 0 1-4.5-4.5L9 2.5a2.1 2.1 0 0 1 3 3L6.6 10.9a1 1 0 0 1-1.5-1.5L10 4.5"/></svg></button>
+        <div class="seg" id="mode-seg">
+          <button data-mode="ask" title="Claude reads pages but doesn't act on them (it can still change Aster's settings when you ask)">Ask</button>
+          <button data-mode="agent" title="Claude can click, type and navigate for you">Agent</button>
+        </div>
+        </div>
+        <div class="composer-right">
+        <select id="effort-select" title="Effort: Auto picks one for each message (low for quick questions, higher for hard tasks)">
+          <option value="auto">Auto effort</option><option value="low">Low effort</option><option value="medium">Medium effort</option><option value="high">High effort</option><option value="xhigh">Extra high effort</option>
+        </select>
+        <button id="send" class="send-btn" title="Send (Enter)">
+          <svg class="i-send" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+          <svg class="i-stop" viewBox="0 0 16 16"><rect x="4.5" y="4.5" width="7" height="7" rx="1.2"/></svg>
+        </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="modal" hidden>
+    <div class="modal-card settings-card" id="settings-card" hidden>
+      <aside class="set-nav">
+        <h2>Settings</h2>
+        <label class="set-search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="set-search" placeholder="Search settings" spellcheck="false"></label>
+        <nav id="set-nav">
+          <button data-sec="account"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>Claude account</button>
+          <button data-sec="assistant"><svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg>Assistant</button>
+          <button data-sec="appearance"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 0 0 12c.9 0 1.3-.6 1.1-1.3-.3-.9.3-1.7 1.2-1.7H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2z"/><circle cx="5" cy="7.2" r=".7"/><circle cx="7.5" cy="4.8" r=".7"/><circle cx="10.6" cy="5.6" r=".7"/></svg>Appearance</button>
+          <button data-sec="newtab"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5"/><circle cx="10.5" cy="6" r="1"/></svg>New tab &amp; wallpaper</button>
+          <button data-sec="browsing"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.7 2.3 3.5 2.3 5.5S9.6 11.8 8 13.5C6.4 11.8 5.7 10 5.7 8S6.4 4.2 8 2.5"/></svg>Browsing</button>
+          <button data-sec="shortcuts"><svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 6.5h.01M6.5 6.5h.01M9 6.5h.01M11.5 6.5h.01M4.5 10h7"/></svg>Keyboard shortcuts</button>
+          <button data-sec="features"><svg viewBox="0 0 16 16"><path d="M6.5 2.5h3v1.7a1.3 1.3 0 1 0 2.6 0V2.5h1.4v4h-1.6a1.3 1.3 0 1 0 0 2.6h1.6v4.4h-4v-1.4a1.3 1.3 0 1 0-2.6 0v1.4h-4.4V9.1h1.4a1.3 1.3 0 1 0 0-2.6H2.5v-4z"/></svg>Features</button>
+          <button data-sec="privacy"><svg viewBox="0 0 16 16"><path d="M8 2 3 4v4c0 3 2.2 5.2 5 6 2.8-.8 5-3 5-6V4z"/></svg>Privacy &amp; data</button>
+          <button data-sec="downloads"><svg viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Downloads</button>
+          <button data-sec="claudecode"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="m5 7 2 1.5L5 10M8.5 10.5H11"/></svg>Claude Code</button>
+          <button data-sec="advanced"><svg viewBox="0 0 16 16"><path d="M3 5h6M11.5 5H13M3 11h1.5M7 11h6"/><circle cx="10.2" cy="5" r="1.3"/><circle cx="5.8" cy="11" r="1.3"/></svg>Advanced</button>
+        </nav>
+        <p class="set-ver" id="version"></p>
+      </aside>
+      <div class="set-main">
+        <button class="icon-btn small modal-close set-close" title="Close (Esc)"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+        <div class="set-body" id="set-body">
+          <p class="set-empty" id="set-empty" hidden>No settings match your search.</p>
+
+          <section class="set-sec" id="sec-account" data-sec="account">
+            <h3>Claude account</h3>
+            <div class="card set-block" data-k="claude account sign in login api key oauth plan pro max subscription console platform">
+              <div class="seg wide" id="auth-seg">
+                <button data-auth="claudecode">Claude plan</button>
+                <button data-auth="apikey">API key</button>
+                <button data-auth="oauth">Claude Platform sign-in</button>
+              </div>
+              <div id="auth-claudecode" class="auth-pane" hidden>
+                <p class="muted">Uses your Claude Pro or Max plan by running your own Claude Code. Claude Code keeps its own sign-in, and Aster never sees it. Aster's tab tools reach it through a private local connection. Usage counts toward your plan's limits.</p>
+                <div class="row">
+                  <button class="btn primary" id="plan-use" hidden>Use Claude plan</button>
+                  <button class="btn" id="plan-login" hidden>Sign in to Claude</button>
+                  <button class="btn primary" id="plan-install" hidden>Install Claude Code</button>
+                  <button class="btn" id="plan-check">Check again</button>
+                </div>
+                <div class="row small"><span id="plan-status" class="muted"></span></div>
+              </div>
+              <div id="auth-apikey" class="auth-pane">
+                <p class="muted">Use a key from the Claude Console. It is encrypted with your system keychain (when one is available) and only sent to the Claude API.</p>
+                <div class="row">
+                  <input id="api-key" type="password" placeholder="sk-ant-…" spellcheck="false" autocomplete="off">
+                  <button class="btn primary" id="save-key">Save</button>
+                </div>
+                <div class="row small"><span id="key-status" class="muted"></span><button class="link" id="clear-key">Remove key</button><button class="link" data-href="https://console.anthropic.com/settings/keys">Get an API key ↗</button></div>
+              </div>
+              <div id="auth-oauth" class="auth-pane" hidden>
+                <p class="muted">OAuth sign-in to a Claude Platform (Console) organization through the official Anthropic CLI (<code>ant</code>). Aster uses the profile it creates, refreshed automatically. This is billed as API usage to that organization, not to a Claude Pro/Max plan.</p>
+                <div class="row">
+                  <input id="oauth-profile" placeholder="Profile (optional, default profile if empty)" spellcheck="false">
+                  <button class="btn primary" id="oauth-login">Sign in</button>
+                  <button class="btn" id="oauth-logout">Sign out</button>
+                </div>
+                <div id="ant-missing" class="callout" hidden>
+                  The Anthropic CLI isn't installed. Install it, then press Sign in again:
+                  <pre>brew install anthropics/tap/ant</pre>
+                  <button class="link" data-href="https://github.com/anthropics/anthropic-cli/releases">Downloads for Windows and Linux ↗</button>
+                </div>
+                <pre id="oauth-status" class="status-box" hidden></pre>
+              </div>
+              <div class="row small"><button class="btn" id="test-conn">Test connection</button><span id="test-result" class="muted"></span></div>
+              <div class="callout small"><b>Claude plan</b> runs the Claude Code you installed and signed in to yourself; Aster doesn't sign in to claude.ai or handle your plan's credentials. <b>API key</b> and <b>Claude Platform sign-in</b> are billed as API usage. You can also switch the sidebar to <b>claude.ai</b>, or let Claude Code use Aster with the bridge in Claude Code settings.</div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-assistant" data-sec="assistant">
+            <h3>Assistant</h3>
+            <div class="card">
+              <div class="set-row" data-key="model"><div class="sr-text"><div class="sr-label">Model</div><div class="sr-desc">Changing it starts a new chat.</div></div><div class="sr-ctl"><select id="set-model" data-key="model"></select></div></div>
+              <div class="set-row" data-key="effort"><div class="sr-text"><div class="sr-label">Effort</div><div class="sr-desc">Auto picks for each message: low for quick questions, medium for summaries, high for planning, code and multi-step tasks, extra high when you ask Claude to think hard. Each reply shows the effort it used. Extra high can think for a minute or more per step.</div></div><div class="sr-ctl">
+                <select id="set-effort" data-key="effort"><option value="auto">Auto (picks per message)</option><option value="low">Low (fastest)</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high (slowest)</option></select></div></div>
+              <div class="set-row" data-key="webSearch"><div class="sr-text"><div class="sr-label">Web search</div><div class="sr-desc">Let Claude search the web. With an API key, searches are billed per search.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" id="set-websearch" data-key="webSearch"><span></span></label></div></div>
+              <div class="set-row" data-key="claudeBackground" data-k="silent background multitask quiet take over tasks parallel"><div class="sr-text"><div class="sr-label">Work in the background</div><div class="sr-desc">Claude browses in background tabs and never switches your tab or opens Settings or pages in front of you, so you can keep working. Several chats can run at once either way.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="claudeBackground"><span></span></label></div></div>
+              <div class="set-row" data-key="includePageByDefault"><div class="sr-text"><div class="sr-label">Share the current page by default</div><div class="sr-desc">New messages include the page you're on. You can still turn it off per message.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="includePageByDefault"><span></span></label></div></div>
+              <div class="set-row" data-key="showThinking"><div class="sr-text"><div class="sr-label">Show thinking</div><div class="sr-desc">Show Claude's thinking summaries in the chat.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="showThinking"><span></span></label></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-appearance" data-sec="appearance">
+            <h3>Appearance</h3>
+            <div class="card">
+              <div class="set-row" data-key="theme" data-k="dark light mode"><div class="sr-text"><div class="sr-label">Theme</div></div><div class="sr-ctl">
+                <div class="seg" data-key="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div></div>
+              <div class="set-row" data-key="accent" data-k="color colour"><div class="sr-text"><div class="sr-label">Accent color</div><div class="sr-desc">Buttons, links and highlights.</div></div><div class="sr-ctl"><div class="swatches" id="accent-swatches" data-key="accent"></div></div></div>
+              <div class="set-row" data-key="bookmarkBar" data-k="bookmarks bar toolbar favorites hide disable"><div class="sr-text"><div class="sr-label">Show bookmarks bar</div><div class="sr-desc">Bookmarks you add with ☆, and imported bookmarks-bar folders. Turn it off to hide the bar.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" id="bar-show"><span></span></label></div></div>
+              <div class="set-row" id="bar-newtab-row" data-k="bookmarks bar new tab only"><div class="sr-text"><div class="sr-label">Only on the new tab page</div><div class="sr-desc">Hide the bar while you're on a website.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" id="bar-newtab"><span></span></label></div></div>
+              <div class="set-row" data-key="showHomeButton"><div class="sr-text"><div class="sr-label">Home button</div><div class="sr-desc">A toolbar button that opens the new tab page.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="showHomeButton"><span></span></label></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-newtab" data-sec="newtab">
+            <h3>New tab &amp; wallpaper</h3>
+            <div class="card">
+              <div class="set-block" data-key="wallpaper" data-k="wallpaper background animated video gif image theme">
+                <div class="sr-label">Wallpaper</div>
+                <div class="sr-desc">Animated wallpapers for the new tab page. Add your own HTML, image, GIF or video, or ask Claude to make one.</div>
+                <div class="wall-grid" id="wall-grid"></div>
+                <div class="row">
+                  <button class="btn" id="wall-market">Find more in the marketplace</button>
+                  <button class="btn" id="wall-add">Add from file…</button>
+                  <button class="btn" id="wall-claude"><svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg>Make one with Claude</button>
+                </div>
+              </div>
+              <div class="set-row" data-key="wallpaperDim" data-k="dark dim brightness contrast"><div class="sr-text"><div class="sr-label">Dim wallpaper</div><div class="sr-desc">Darkens the wallpaper so text stays readable.</div></div><div class="sr-ctl"><input type="range" min="0" max="80" step="5" data-key="wallpaperDim"><span class="range-val" id="dim-val"></span></div></div>
+              <div class="set-row" data-key="newtabClock" data-k="time date"><div class="sr-text"><div class="sr-label">Clock</div><div class="sr-desc">Show the time and date on the new tab page.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="newtabClock"><span></span></label></div></div>
+              <div class="set-row" data-key="newtabShortcuts" data-k="tiles most visited top sites"><div class="sr-text"><div class="sr-label">Shortcuts</div><div class="sr-desc">Bookmarks and most visited sites under the search box.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="newtabShortcuts"><span></span></label></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-browsing" data-sec="browsing">
+            <h3>Browsing</h3>
+            <div class="card">
+              <div class="set-row" id="default-row" data-k="default browser windows links open with"><div class="sr-text"><div class="sr-label">Default browser</div><div class="sr-desc" id="default-status">Checking…</div></div><div class="sr-ctl"><button class="btn" id="make-default">Make Aster the default…</button></div></div>
+              <div class="set-row" data-key="saveTabs" data-k="restore session reopen continue where you left off startup launch"><div class="sr-text"><div class="sr-label">Save tabs on close</div><div class="sr-desc">Reopens the tabs you had open the next time you start Aster. Tabs are also saved as you browse, so a crash loses little.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="saveTabs"><span></span></label></div></div>
+              <div class="set-row" data-key="autoPip" data-k="picture in picture pip video youtube floating mini player pop out"><div class="sr-text"><div class="sr-label">Pop out videos when you switch tabs</div><div class="sr-desc">A playing video moves into a floating window you can drag, resize and keep watching while you do other things. It goes back when you return to its tab. Alt+P or right-clicking a video does it by hand.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="autoPip"><span></span></label></div></div>
+              <div class="set-row" data-key="omniboxDefault" data-k="omnibox address bar enter"><div class="sr-text"><div class="sr-label">Pressing Enter in the address bar</div><div class="sr-desc">Alt/⌥ + Enter does the other one.</div></div><div class="sr-ctl">
+                <select id="set-omnibox" data-key="omniboxDefault"><option value="claude">Asks Claude</option><option value="search">Searches the web</option></select></div></div>
+              <div class="set-row" data-key="searchEngine" data-k="google bing duckduckgo brave kagi"><div class="sr-text"><div class="sr-label">Search engine</div></div><div class="sr-ctl"><select id="set-engine" data-key="searchEngine"></select></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-shortcuts" data-sec="shortcuts">
+            <h3>Keyboard shortcuts</h3>
+            <div class="card kb-card">
+              <div class="kb-head"><span class="sr-desc" id="kb-msg">Click a shortcut to change it. Press the new keys, Esc to cancel, Backspace to remove it.</span><button class="btn" id="kb-reset-all">Reset all</button></div>
+              <div id="kb-list"></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-features" data-sec="features">
+            <h3>Features</h3>
+            <div class="card set-block" data-k="features add-ons addons extensions mods user scripts buttons claude made">
+              <p class="sr-desc">Features Claude adds to Aster when you ask: changes to websites, style tweaks for Aster itself, and toolbar buttons. Ones that run code on websites, or that other people made, start switched off so you can look at them first. Private tabs never run features.</p>
+              <div id="feat-list"></div>
+              <div class="row"><button class="btn" id="feat-claude"><svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg>Ask Claude for a feature</button><button class="btn" id="feat-market">Find more in the marketplace</button><button class="btn" id="feat-add">Add from file…</button></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-privacy" data-sec="privacy">
+            <h3>Privacy &amp; data</h3>
+            <div class="card">
+              <div class="set-row" data-key="doNotTrack" data-k="dnt gpc tracking"><div class="sr-text"><div class="sr-label">Ask sites not to track you</div><div class="sr-desc">Sends Do Not Track and Global Privacy Control signals. Sites decide whether to honor them.</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="doNotTrack"><span></span></label></div></div>
+              <div class="set-row" data-key="clearHistoryOnExit"><div class="sr-text"><div class="sr-label">Clear history when Aster quits</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="clearHistoryOnExit"><span></span></label></div></div>
+              <div class="set-row" data-k="delete history"><div class="sr-text"><div class="sr-label">Browsing history</div><div class="sr-desc">Removes every page from your history now.</div></div><div class="sr-ctl"><button class="btn" id="clear-history">Clear history</button></div></div>
+              <div class="set-row" data-k="cookies cache storage sign out"><div class="sr-text"><div class="sr-label">Cookies and site data</div><div class="sr-desc">Signs you out of websites and removes their stored data and cache.</div></div><div class="sr-ctl"><button class="btn" id="clear-sitedata">Clear…</button></div></div>
+              <div class="set-row" data-k="import chrome edge comet firefox brave arc"><div class="sr-text"><div class="sr-label">Import bookmarks and history</div><div class="sr-desc">From Chrome, Edge, Comet, Brave, Arc, Firefox and more.</div></div><div class="sr-ctl"><button class="btn" id="open-import">Import…</button></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-downloads" data-sec="downloads">
+            <h3>Downloads</h3>
+            <div class="card">
+              <div class="set-row" data-key="downloadDir" data-k="folder location save"><div class="sr-text"><div class="sr-label">Location</div><div class="sr-desc mono" id="dl-dir"></div></div><div class="sr-ctl"><button class="btn" id="dl-choose">Change…</button><button class="link" id="dl-reset">Reset</button></div></div>
+              <div class="set-row" data-key="askWhereToSave"><div class="sr-text"><div class="sr-label">Ask where to save each file</div></div><div class="sr-ctl"><label class="switch"><input type="checkbox" data-key="askWhereToSave"><span></span></label></div></div>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-claudecode" data-sec="claudecode">
+            <h3>Claude Code</h3>
+            <div class="card set-block" data-k="claude code bridge mcp terminal cli hand-off">
+              <p class="muted">Let Claude Code see and use Aster: it gets tools to read the page you're on, open tabs, click and type. Runs locally on <code>127.0.0.1</code> with a private token.</p>
+              <label class="check"><span class="switch"><input type="checkbox" id="cc-enabled"><span></span></span> Allow Claude Code to use Aster</label>
+              <div class="row"><button class="btn primary" id="cc-connect">Connect to Claude Code</button><button class="btn" id="cc-copy">Copy setup command</button><button class="btn" id="cc-handoff">Open Claude Code…</button></div>
+              <div class="row small"><span id="cc-status" class="muted"></span></div>
+              <p class="muted small">In Claude Code, try: “summarize the page I have open in Aster” or “open localhost:3000 in Aster and check the signup form”. From Aster, use the terminal button in the Claude sidebar, the page menu, or ⌘/Ctrl+Shift+K to hand the current page to Claude Code.</p>
+            </div>
+          </section>
+
+          <section class="set-sec" id="sec-advanced" data-sec="advanced">
+            <h3>Advanced</h3>
+            <div class="card">
+              <div class="set-row" data-key="baseURL" data-k="proxy gateway endpoint"><div class="sr-text"><div class="sr-label">API base URL</div><div class="sr-desc">For API key and Claude Platform sign-in only.</div></div><div class="sr-ctl"><input id="set-baseurl" data-key="baseURL" placeholder="https://api.anthropic.com" spellcheck="false"></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-card" id="import-card" hidden>
+      <div class="modal-head"><h2>Import browser data</h2><button class="icon-btn small modal-close" title="Close"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+      <div class="modal-body">
+        <p class="muted">Bookmarks and history are read from browsers on this computer. Nothing leaves your device.</p>
+        <div id="import-list" class="import-list"><p class="muted">Looking for browsers…</p></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="imp-bookmarks" checked> Bookmarks</label>
+          <label class="check"><input type="checkbox" id="imp-history" checked> History</label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="imp-run">Import selected</button>
+          <button class="btn" id="imp-html">From bookmarks file…</button>
+          <button class="btn" id="imp-folder">Choose profile folder…</button>
+        </div>
+        <p class="muted small">Passwords and cookies are encrypted by each browser and are not imported. Export passwords from your old browser into your password manager instead.</p>
+        <div id="imp-result" class="status-box" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/marked.js"></script>
+  <script src="vendor/purify.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

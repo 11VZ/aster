@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # macOS: signed + notarized with Touch ID passkeys when these repository secrets are set
+      # (Settings → Secrets and variables → Actions), otherwise an unsigned build:
+      #   APPLE_TEAM_ID                 your 10-character Team ID
+      #   MAC_CERTIFICATE_P12_BASE64    "Developer ID Application" certificate + key, exported as .p12, base64
+      #   MAC_CERTIFICATE_PASSWORD      the .p12 password
+      #   MAC_PROVISION_PROFILE_BASE64  Developer ID provisioning profile for dev.aster.browser, base64
+      #   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD   for notarization
+      - name: Provisioning profile (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          PROFILE: ${{ secrets.MAC_PROVISION_PROFILE_BASE64 }}
+        run: |
+          if [ -n "$PROFILE" ]; then echo "$PROFILE" | base64 --decode > build/aster.provisionprofile; fi
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: npm run dist:mac
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+
+      - name: Build (Windows, Linux)
+        if: runner.os != 'macOS'
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aster-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.tar.gz

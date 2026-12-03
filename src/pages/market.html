@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src aster://wallpaper">
+  <title>Marketplace</title>
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="market.css">
+</head>
+<body>
+  <main class="mk">
+    <header>
+      <h1><a href="#" id="home">Marketplace</a></h1>
+      <nav class="tabs" id="nav">
+        <button data-view="">All</button><button data-view="feature">Features</button><button data-view="wallpaper">Wallpapers</button><button data-view="mine">My items</button><button data-view="review" hidden>Review</button>
+      </nav>
+    </header>
+    <div class="tools" id="tools">
+      <input class="search" id="q" placeholder="Search features and wallpapers" spellcheck="false">
+      <select id="sort" aria-label="Sort by"><option value="popular">Most installed</option><option value="new">Newest</option></select>
+    </div>
+    <div id="msg" role="status" hidden></div>
+    <div id="view"></div>
+  </main>
+  <script src="market.js"></script>
+</body>
+</html>

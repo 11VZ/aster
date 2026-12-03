@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src aster://wallpaper">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <!-- Wallpapers run sandboxed with an opaque origin: no access to this page or to Aster. -->
+  <iframe id="wall" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" hidden></iframe>
+  <div id="dim" hidden></div>
+  <main class="nt">
+    <div class="private-note" id="private" hidden><svg viewBox="0 0 16 16"><path d="M2 7.5c1.5-.8 3.8-1.3 6-1.3s4.5.5 6 1.3M3.5 7.2 4.6 3.5h6.8l1.1 3.7"/><circle cx="5" cy="10.5" r="2"/><circle cx="11" cy="10.5" r="2"/><path d="M7 10.3c.6-.4 1.4-.4 2 0"/></svg><div><b>Private tab</b><br>Aster won't save your history here, and this tab's cookies and site data are deleted when you close your last private tab. Claude chats started here aren't saved either.</div></div>
+    <div class="clock" id="clock" hidden><div class="time" id="time"></div><div class="date" id="date"></div></div>
+    <div class="mark" id="mark"><svg viewBox="0 0 16 16" class="spark"><path d="M8 1.5c.4 3.3 1.9 4.8 5 5.1v.8c-3.1.3-4.6 1.8-5 5.1h-.8c-.4-3.3-1.9-4.8-5.2-5.1v-.8c3.3-.3 4.8-1.8 5.2-5.1z"/></svg></div>
+    <h1>What would you like to know?</h1>
+    <form class="ask" id="ask">
+      <input id="q" placeholder="Ask Claude anything, or enter a URL" autocomplete="off" spellcheck="false">
+      <button type="submit" title="Go"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+    </form>
+    <div class="hint" id="hint">Enter asks Claude · Alt/⌥ + Enter searches the web</div>
+    <section class="grid" id="tiles"></section>
+    <div class="foot">
+      <a href="aster://library/#bookmarks">Bookmarks</a>
+      <a href="aster://library/#history">History</a>
+      <a href="aster://market/">Marketplace</a>
+      <a id="import">Import from Chrome, Edge, Comet…</a>
+      <a id="settings">Settings</a>
+    </div>
+  </main>
+  <button class="customize" id="customize" title="Wallpaper and new tab settings"><svg viewBox="0 0 16 16"><path d="M11 2.5 13.5 5 6 12.5H3.5V10zM9.5 4l2.5 2.5"/></svg>Customize</button>
+  <script src="newtab.js"></script>
+</body>
+</html>
